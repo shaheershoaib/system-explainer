@@ -1,11 +1,13 @@
 # Architecture
 
-system-explainer has two jobs and one source of truth. The **teaching skill** (`SKILL.md`) builds a
-knowledge base about a system while teaching a person; the **course engine** (`onboarding-template/`)
-renders a course from a validated content bundle; the **proof harness** checks that the course is
-faithful to the source, true under adversarial reading, and effective at teaching. Everything the
-skill learns and everything the engine renders passes through one of two data contracts: the
-knowledge base (markdown) and the bundle (JSON).
+The entry point in [SKILL.md](../SKILL.md) answers ordinary questions from
+source without saving notes. An explicit tutoring request loads the
+[teaching method](../references/tutoring.md). With permission, the teacher
+can keep a markdown knowledge base across sessions.
+
+The course engine (`onboarding-template/`) renders a course from a validated
+JSON bundle. The proof harness checks the course against its sources, tests
+its claims and measures how much a simulated learner learned.
 
 ```mermaid
 flowchart LR
@@ -44,7 +46,8 @@ flowchart LR
 
 | Path | What it is | Runs where |
 |---|---|---|
-| `SKILL.md` | The teaching method (Phases 0-3) and the entry point for course generation. | Any agent runtime that loads skills. |
+| `SKILL.md` | Direct answers and routing for teaching, course generation and verification. | Any agent runtime that loads skills. |
+| `references/tutoring.md` | The teaching method (Phases 0-3) and knowledge-base configuration. | Loaded for tutoring or when course generation needs the configuration. |
 | `subagents/*.md` | Three read-only prompts the teacher dispatches: grounding extractor (Step 0), fact checker (Step 6.5), gotcha finder (Step 7). | Dispatched as read-only subagents. |
 | `references/course-generation.md` | The full Phase 4 procedure (audience, depth, authoring, the two generation paths, the proof gate). Loaded only when a course is requested. | Read on demand. |
 | `mcp/teaching-knowledge-base/` | A dependency-free MCP server that enforces the schema of every append to `gotchas.md`, `learning-log.md`, and `context-index.md`. | Registered by `.mcp.json` when installed as a plugin, or manually. |
